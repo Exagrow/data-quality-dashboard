@@ -1,5 +1,5 @@
 ---
-title: NYC Rideshare Data Quality
+title: Data Quality Scorecard for Uber and Lyft Trips
 ---
 
 ```js

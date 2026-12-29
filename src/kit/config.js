@@ -56,16 +56,38 @@ const themeScript = `<script>
 const headFor = (favicon) => `${themeScript}
 <link rel="icon" href="${faviconDataUrl(favicon)}" type="image/svg+xml">`;
 
+const attribute = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+// What search engines and link previews read. `about` is optional: {site, image, pages, data},
+// where `pages` maps a path to {description, markdown}, `markdown` being the address of the same
+// page as text, and `data` is the schema.org description of the dataset, for the home page.
+function aboutFor({site, image, pages, data}, {title, path}) {
+  const page = pages[path];
+  if (!page) return "";
+  const url = site + (path === "/index" ? "/" : path);
+  return `
+<meta name="description" content="${attribute(page.description)}">
+<link rel="canonical" href="${url}">${page.markdown ? `
+<link rel="alternate" type="text/markdown" href="${site}${page.markdown}">` : ""}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${attribute(title ?? "")}">
+<meta property="og:description" content="${attribute(page.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${site}${image}">
+<meta name="twitter:card" content="summary_large_image">${data && path === "/index" ? `
+<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : ""}`;
+}
+
 // `title` is the page title. `dataCredit` is the credit that closes the footer,
 // and it is markup, not text, so an ampersand in a publisher's name is written
 // as &amp;. Anything else in the config object can be overridden: later keys
 // win, so a dashboard that needs a sidebar or a different root can say so.
-export function dashboardConfig({title, dataCredit, favicon = defaultFaviconSvg, ...overrides} = {}) {
+export function dashboardConfig({title, dataCredit, favicon = defaultFaviconSvg, about, ...overrides} = {}) {
   return {
     title,
     root: "src",
     style: "style.css",
-    head: headFor(favicon),
+    head: (page) => headFor(favicon) + (about ? aboutFor(about, page) : ""),
     sidebar: false,
     pager: false,
     toc: false,

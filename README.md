@@ -94,6 +94,16 @@ Data Source  →  Data Warehouse  →  Dashboard
                runs the rules)      results)
 ```
 
+## The dashboard as text
+
+The charts are drawn in the browser, so a search engine or an AI agent that fetches the
+page sees almost none of it. The build therefore also writes the numbers out:
+`/index.md` (every month), `/data-quality.md` (every rule and its latest result), the
+same two as JSON under `/data/`, `/llms.txt`, `robots.txt` and a sitemap.
+`scripts/write_text.py` makes them from the result files the charts read. On Netlify, a
+request that asks for `text/markdown` gets the text at the page's own address
+(`netlify/edge-functions/markdown.js`).
+
 ## Deploy
 
 `npm run build` writes a static site for any host. For the self-refreshing setup

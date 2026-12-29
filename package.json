@@ -5,7 +5,7 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "clean": "rimraf src/.observablehq/cache dist",
-    "build": "observable build",
+    "build": "observable build && python3 scripts/write_text.py",
     "refresh": "uv run scripts/fetch_tlc.py --hosted",
     "dev": "observable preview"
   },
