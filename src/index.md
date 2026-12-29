@@ -1,5 +1,5 @@
 ---
-title: NYC Rideshare Operations
+title: Uber and Lyft Trips, Fares, and Driver Pay
 ---
 
 ```js
